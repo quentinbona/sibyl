@@ -1,0 +1,66 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "generated": 1763510400000,
+    "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson",
+    "title": "USGS All Earthquakes, Past Day",
+    "status": 200,
+    "api": "1.14.1",
+    "count": 3
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 2.7,
+        "place": "10 km NW of Testville",
+        "time": 1763506800000,
+        "updated": 1763507100000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/test001",
+        "status": "reviewed",
+        "type": "earthquake",
+        "title": "M 2.7 - 10 km NW of Testville"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-122.45, 37.74, 8.2]
+      },
+      "id": "test001"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 1.1,
+        "place": "Invalid latitude fixture",
+        "time": 1763506800000,
+        "updated": 1763507100000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/test002",
+        "status": "automatic",
+        "type": "earthquake",
+        "title": "M 1.1 - Invalid latitude fixture"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-120.0, 95.0, 3.0]
+      },
+      "id": "test002"
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "mag": 0.8,
+        "place": "Missing identifier fixture",
+        "time": 1763506800000,
+        "updated": 1763507100000,
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/missing-id",
+        "status": "automatic",
+        "type": "earthquake",
+        "title": "M 0.8 - Missing identifier fixture"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-118.0, 34.0, 4.0]
+      }
+    }
+  ]
+}

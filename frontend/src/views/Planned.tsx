@@ -1,12 +1,11 @@
 import { EmptyState } from '../components/EmptyState';
 
 const content = {
-  Analysis: ['Analysis workspace', 'Derived environmental analysis is planned. This phase does not add analytics or calculated operational conclusions.'],
-  Sources: ['Source registry', 'The current application exposes only the bundled synthetic dataset. Real-data ingestion and source management are planned.'],
-  Simulation: ['Simulation workspace', 'Scenario simulation is planned. This phase does not implement simulation inputs, models, or execution.'],
+  History: ['Timeline', 'Cross-module historical navigation and temporal filtering are not implemented yet.'],
 } as const;
+export type PlannedSection = keyof typeof content;
 
-export function Planned({ section }: { section: keyof typeof content }) {
+export function Planned({ section }: { section: PlannedSection }) {
   const [title, detail] = content[section];
   return <div className="page-content"><EmptyState title={title} detail={detail} /></div>;
 }

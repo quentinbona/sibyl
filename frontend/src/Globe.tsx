@@ -1,17 +1,24 @@
 import { useEffect, useRef } from 'react';
 import {
   buildModuleUrl, Cartesian2, Cartesian3, Color,
-  Entity, GeographicTilingScheme, ImageryLayer, LabelStyle,
+  ColorMaterialProperty, ConstantProperty, Entity, GeoJsonDataSource, GeographicTilingScheme,
+  ImageryLayer, LabelStyle,
   ScreenSpaceEventHandler, ScreenSpaceEventType, TileMapServiceImageryProvider,
   VerticalOrigin, Viewer,
 } from 'cesium';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
-import type { Observation } from './api';
+import type { ConflictEvent, Observation } from './api';
+import { countriesGeoJson } from './world';
 
 interface GlobeProps {
   observations: Observation[];
   selected: string | null;
   onSelect: (id: string) => void;
+  selectedCountry: string | null;
+  onCountrySelect: (id: string, name: string) => void;
+  conflictEvents: ConflictEvent[];
+  selectedConflict: string | null;
+  onConflictSelect: (id: string) => void;
 }
 
 const teal = Color.fromCssColorString('#65ead7');
@@ -36,19 +43,51 @@ function addGrid(viewer: Viewer) {
   }
 }
 
-export default function Globe({ observations, selected, onSelect }: GlobeProps) {
+function styleCountryEntities(entities: Map<string, Entity>, selectedCountry: string | null) {
+  for (const [id, entity] of entities) {
+    if (!entity.polygon) continue;
+    const active = id === selectedCountry;
+    entity.polygon.material = new ColorMaterialProperty(
+      active
+        ? teal.withAlpha(0.25)
+        : Color.fromCssColorString('#17272d').withAlpha(0.12),
+    );
+    entity.polygon.outlineColor = new ConstantProperty(
+      active ? teal : Color.fromCssColorString('#617b80'),
+    );
+  }
+}
+
+export default function Globe({
+  observations,
+  selected,
+  onSelect,
+  selectedCountry,
+  onCountrySelect,
+  conflictEvents,
+  selectedConflict,
+  onConflictSelect,
+}: GlobeProps) {
   const host = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Viewer | null>(null);
   const markers = useRef(new Map<string, Entity>());
+  const conflictMarkers = useRef(new Map<string, Entity>());
+  const countryEntities = useRef(new Map<string, Entity>());
   const failure = useRef<HTMLParagraphElement>(null);
-  const selectRef = useRef(onSelect);
+  const callbacks = useRef({ onSelect, onCountrySelect, onConflictSelect });
+  const selectedCountryRef = useRef(selectedCountry);
   const lastFocus = useRef<string | null>(null);
 
-  useEffect(() => { selectRef.current = onSelect; }, [onSelect]);
+  useEffect(() => {
+    callbacks.current = { onSelect, onCountrySelect, onConflictSelect };
+    selectedCountryRef.current = selectedCountry;
+  }, [onSelect, onCountrySelect, onConflictSelect, selectedCountry]);
 
   useEffect(() => {
     if (!host.current) return;
     const currentMarkers = markers.current;
+    const currentConflictMarkers = conflictMarkers.current;
+    const currentCountries = countryEntities.current;
     let viewer: Viewer;
     try {
       const layer = ImageryLayer.fromProviderAsync(TileMapServiceImageryProvider.fromUrl(
@@ -80,21 +119,59 @@ export default function Globe({ observations, selected, onSelect }: GlobeProps) 
     scene.screenSpaceCameraController.maximumZoomDistance = 40_000_000;
     viewer.camera.setView({ destination: Cartesian3.fromDegrees(-30, 24, 16_500_000) });
     addGrid(viewer);
+    let disposed = false;
+    void GeoJsonDataSource.load(countriesGeoJson, {
+      clampToGround: true,
+      stroke: Color.fromCssColorString('#617b80'),
+      strokeWidth: 1,
+      fill: Color.fromCssColorString('#17272d').withAlpha(0.12),
+    }).then(dataSource => viewer.dataSources.add(dataSource)).then(dataSource => {
+      if (disposed) return;
+      for (const entity of dataSource.entities.values) {
+        const properties = entity.properties?.getValue(viewer.clock.currentTime);
+        const id = properties?.mapId;
+        if (typeof id !== 'string' || !entity.polygon) continue;
+        countryEntities.current.set(id, entity);
+        entity.polygon.outline = new ConstantProperty(true);
+      }
+      styleCountryEntities(countryEntities.current, selectedCountryRef.current);
+    }).catch(() => {
+      if (!disposed && failure.current) failure.current.hidden = false;
+    });
     const handler = new ScreenSpaceEventHandler(scene.canvas);
     handler.setInputAction((event: { position: Cartesian2 }) => {
       const picked = scene.pick(event.position);
-      if (picked?.id instanceof Entity && markers.current.has(picked.id.id)) {
-        selectRef.current(picked.id.id);
+      if (picked?.id instanceof Entity && conflictMarkers.current.has(picked.id.id)) {
+        callbacks.current.onConflictSelect(picked.id.id);
+      } else if (picked?.id instanceof Entity && markers.current.has(picked.id.id)) {
+        callbacks.current.onSelect(picked.id.id);
+      } else if (picked?.id instanceof Entity) {
+        const country = [...countryEntities.current.entries()]
+          .find(([, entity]) => entity.id === picked.id.id);
+        const properties = country?.[1].properties?.getValue(viewer.clock.currentTime);
+        if (country && typeof properties?.name === 'string') {
+          callbacks.current.onCountrySelect(country[0], properties.name);
+        }
       }
     }, ScreenSpaceEventType.LEFT_CLICK);
     return () => {
+      disposed = true;
       handler.destroy();
       currentMarkers.clear();
+      currentConflictMarkers.clear();
+      currentCountries.clear();
       viewerRef.current = null;
       lastFocus.current = null;
       viewer.destroy();
     };
   }, []);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    styleCountryEntities(countryEntities.current, selectedCountry);
+    viewer.scene.requestRender();
+  }, [selectedCountry]);
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -137,6 +214,41 @@ export default function Globe({ observations, selected, onSelect }: GlobeProps) 
     lastFocus.current = selected;
     viewer.scene.requestRender();
   }, [observations, selected]);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    for (const marker of conflictMarkers.current.values()) viewer.entities.remove(marker);
+    conflictMarkers.current.clear();
+    for (const event of conflictEvents) {
+      if (event.latitude === null || event.longitude === null) continue;
+      const active = event.id === selectedConflict;
+      const marker = viewer.entities.add({
+        id: event.id,
+        position: Cartesian3.fromDegrees(event.longitude, event.latitude, 3000),
+        point: {
+          pixelSize: active ? 15 : 10,
+          color: active ? Color.WHITE : Color.fromCssColorString('#d4a960'),
+          outlineColor: active ? Color.fromCssColorString('#d4a960') : ink,
+          outlineWidth: active ? 3 : 2,
+        },
+      });
+      conflictMarkers.current.set(event.id, marker);
+    }
+    viewer.scene.requestRender();
+  }, [conflictEvents, selectedConflict]);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer || !selectedConflict) return;
+    const event = conflictEvents.find(item => item.id === selectedConflict);
+    if (event?.latitude === null || event?.latitude === undefined ||
+        event.longitude === null || event.longitude === undefined) return;
+    viewer.camera.flyTo({
+      destination: Cartesian3.fromDegrees(event.longitude, event.latitude, 12_000_000),
+      duration: 1.2,
+    });
+  }, [conflictEvents, selectedConflict]);
 
   return (
     <div style={{ position: 'absolute', inset: 0 }} aria-label="Interactive observation globe">
