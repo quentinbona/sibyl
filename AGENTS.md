@@ -22,6 +22,7 @@ Do not implement person-level surveillance, individual/device/vehicle tracking, 
 ## Frontend
 
 - Reuse components in `frontend/src/components` for panels, statuses, tables, empty states, loading states, source badges, and telemetry cards.
+- Adopt the framework-independent shared design system copied to `frontend/src/qb-design-system.css`; import it before `frontend/src/style.css`. Use its `--qb-*` tokens and reusable conventions, with SIBYL-specific mappings in `style.css` where needed. Keep dark spatial canvases and map controls high-contrast and functional.
 - Use CSS tokens in `frontend/src/style.css` for layout, surfaces, borders, typography, spacing, and semantic colors.
 - Derive displayed metrics from a validated API snapshot backed by real source records. Label unimplemented capability areas as planned.
 - Display source, observation/publication time, data age or freshness, spatial reference, license or attribution as relevant, and known limitations.

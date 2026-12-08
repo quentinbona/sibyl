@@ -31,7 +31,7 @@ export function App() {
       <nav aria-label="Primary navigation">{navigation.map(item => <button key={item} className={section === item ? 'is-active' : ''} onClick={() => setSection(item)}>{item}{isPlannedSection(item) && <small>Planned</small>}</button>)}</nav>
       <div className="side-nav__footer"><StatusIndicator label="Stream" state={connected ? 'connected' : 'connecting'} /><small>{dataLabelText}</small></div>
     </aside>
-    <main className="app-main"><header className="topbar"><div><span className="eyebrow">{section}</span><span className="topbar__divider">/</span><span className="muted-text">SIBYL system console</span></div><StatusIndicator label="API" state={connected ? 'connected' : 'connecting'} /></header>
+    <main className="app-main"><header className="topbar"><div className="topbar__identity"><span className="eyebrow">{section}</span><span className="topbar__divider">/</span><span className="muted-text">SIBYL system console</span><span className="project-status">In Progress</span></div><StatusIndicator label="API" state={connected ? 'connected' : 'connecting'} /></header>
       {section === 'Signal' ? <Signal />
         : section === 'Conflicts' ? <Suspense fallback={<LoadingState label="Loading conflict explorer" />}><Conflicts /></Suspense>
         : section === 'Oracle' ? <Suspense fallback={<LoadingState label="Loading source-based trend analysis" />}><Oracle /></Suspense>

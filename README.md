@@ -1,5 +1,9 @@
 # SIBYL
 
+**Status: In Progress**
+
+**Project status: In Progress.** This is an active, partial implementation; the modules and limitations below distinguish shipped behavior from planned work.
+
 SIBYL is an evidence-grounded global geopolitical intelligence and strategic visualization platform, with environmental and infrastructure intelligence as supported domains. The implemented baseline includes interactive 2D/3D country selection, on-demand World Bank indicators, a metadata-only GDELT reporting feed, UCDP conflict datasets, and USGS earthquakes. Full country dossiers, alliances, humanitarian indicators, knowledge graphs, and evidence-grounded analytical products remain planned.
 
 ## Current implementation
@@ -13,7 +17,7 @@ SIBYL is an evidence-grounded global geopolitical intelligence and strategic vis
 
 Overview · Atlas · Signal · Conflicts · Countries · Nexus · Oracle · History · Sources. Overview, Atlas, Signal, Countries, Conflicts, Nexus, Oracle, and Sources are implemented; History is explicitly marked planned.
 
-These are product targets, not claims of current functionality. See `ROADMAP.md`, `docs/ARCHITECTURE.md`, and `docs/PHASE_02_PLAN.md`. `docs/DESIGN_SYSTEM.md` remains the visual authority.
+These are product targets, not claims of current functionality. See `ROADMAP.md`, `docs/ARCHITECTURE.md`, and `docs/PHASE_02_PLAN.md`. `docs/DESIGN_SYSTEM.md` documents the current visual authority: the locally copied framework-independent QB design system with SIBYL-specific component and geospatial overrides.
 
 ## Run with PostGIS
 

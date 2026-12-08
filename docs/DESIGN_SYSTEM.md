@@ -1,27 +1,18 @@
 # SIBYL design system
 
-SIBYL uses a compact SystemPulse-inspired console language. The interface favors clear hierarchy, dense operational readability, and muted surfaces over decoration.
+SIBYL is **In Progress** and uses the framework-independent QB design system as its visual foundation. Its portfolio-inspired presentation favors editorial hierarchy, restrained paper-and-ink surfaces, clear data attribution, and generous but practical spacing. This visual update does not imply new product functionality.
 
-## Tokens
+## Shared foundation and tokens
 
-CSS tokens are defined in `frontend/src/style.css`.
+The shared stylesheet is copied to `frontend/src/qb-design-system.css` and imported before `frontend/src/style.css`. Keep that import order. Shared `--qb-*` tokens define the palette, typography, spacing, focus states, and common CSS patterns. SIBYL-specific legacy component variables are mapped to those tokens in `style.css`; prefer shared tokens for new styles and avoid creating parallel design primitives.
 
-| Token group | Intent |
-| --- | --- |
-| `--bg`, `--surface`, `--surface-raised` | Near-black charcoal workspace and panels |
-| `--border`, `--border-strong` | Thin gray structure and selected controls |
-| `--text`, `--text-muted`, `--text-faint` | Compact readable hierarchy |
-| `--green`, `--blue`, `--amber`, `--purple` | Connection, spatial, time, and provenance accents |
-| `--space-1` through `--space-6` | Shared spacing scale |
+The palette uses warm paper surfaces, ink text, subtle borders, and a muted wine accent. Newsreader and Space Grotesk are specified by the shared stylesheet, with serif and sans-serif system fallbacks. The CSS remains framework-independent.
 
-## Components
+## Application and geospatial views
 
-`StatCard` presents a number derived from current application data. `Panel` groups related content. `StatusIndicator` shows connection or planned state. `SourceBadge` identifies provenance. `DataTable` renders compact tabular data. `LoadingState` and `EmptyState` distinguish unavailable loading data from planned capability areas.
-
-## Usage rules
-
-- Keep panels charcoal with visible thin borders.
-- Use semantic accents sparingly. Accent color communicates a state or category.
-- Avoid gradients, blur, translucent glass surfaces, and decorative imagery.
-- Display units and timezones where data requires them.
-- Mark unavailable capability areas as planned instead of using placeholder statistics.
+- Reuse `StatCard`, `Panel`, `StatusIndicator`, `SourceBadge`, `DataTable`, `LoadingState`, and `EmptyState`.
+- Use semantic accents sparingly and keep borders and focus states visible.
+- Preserve the high-contrast dark map/globe canvases. Atlas 2D/3D controls, MapLibre navigation controls, map labels, and graph details must remain readable and operable over their canvases.
+- Keep Cesium imported only by Atlas and use its local assets.
+- Keep source provenance, timestamps, uncertainty, limitations, and planned-state labels visible as appropriate.
+- Do not use decorative imagery or present fixtures as live data. Mark unimplemented modules as planned; this includes History, full country dossiers, alliances, humanitarian context, and broader cross-source analysis.
